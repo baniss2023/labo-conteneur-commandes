@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Labo-lecture - commandes Docker essentielles sous Ubuntu</title>
+<link href="style.css" rel="stylesheet"/>
+<link href="style_print.css" media="print" rel="stylesheet"/>
+<link href="unified_style.css" rel="stylesheet"/>
+<script defer="" src="script.js"></script>
+<script defer="" src="unified_script.js"></script>
+</head>
+<body id="top">
+<a aria-label="Retour en haut" class="back-to-top" href="#top">↑</a>
+<main class="document">
+<header class="document-header">
+<section aria-label="En-tête du cours" class="course-banner">
+<div class="banner-left">
+<div class="banner-photo-wrap"><img alt="Anis Ghaieb" class="banner-photo" src="img/anis.png"/></div>
+<div class="banner-left-info"><p class="banner-name">Anis Ghaieb</p><p class="banner-email">baniss2002@gmail.com</p></div>
+</div>
+<div class="banner-center">
+<p class="banner-course"><span class="banner-course-line">AUTOMATISATION ET CONTENEURS</span><span class="banner-course-line">DOCKER SOUS UBUNTU</span></p>
+</div>
+<div class="banner-right">
+<img alt="Collège Universel" class="banner-logo" src="img/college.png"/>
+<p class="banner-college"><span class="banner-college-main">Collège Universel</span><span class="banner-college-sub">Campus Montréal</span></p>
+</div>
+</section>
+<section aria-label="Équipe" class="team-panel">
+<div class="team-panel-head"><h2 class="team-panel-title">Équipe</h2></div>
+<div class="team-grid">
+<label class="team-field" for="teamMember1"><span class="team-label">Nom1 :</span><input autocomplete="off" class="team-member-input" id="teamMember1" placeholder="Nom de l’étudiant 1" type="text"/></label>
+<label class="team-field" for="teamMember2"><span class="team-label">Nom2 :</span><input autocomplete="off" class="team-member-input" id="teamMember2" placeholder="Nom de l’étudiant 2" type="text"/></label>
+<label class="team-field" for="teamMember3"><span class="team-label">Nom3 :</span><input autocomplete="off" class="team-member-input" id="teamMember3" placeholder="Nom de l’étudiant 3" type="text"/></label>
+<label class="team-field" for="teamMember4"><span class="team-label">Nom4 :</span><input autocomplete="off" class="team-member-input" id="teamMember4" placeholder="Nom de l’étudiant 4" type="text"/></label>
+</div>
+</section>
+<div aria-hidden="true" class="team-print-card" id="teamPrint"></div>
+<div class="document-hero">
+<figure class="content-figure hero-figure"><img alt="Illustration du chapitre" class="content-image hero-image" src="img/chap.png"/></figure>
+<p class="document-kicker">docker — labo-lecture guidé</p>
+<h1 class="document-title">Labo-lecture : commandes Docker essentielles sous Ubuntu — exécution, interaction, cycle de vie, inspection et monitoring</h1>
+<p class="document-intro">Dans ce labo, vous allez d’abord construire un petit <strong>mini health check</strong> en Python afin de vérifier concrètement le rôle d’une dépendance, d’un environnement virtuel et d’un fichier <strong>requirements.txt</strong>. Vous allez ensuite <strong>conteneuriser</strong> cette application avec Docker, l’exécuter de façon reproductible, récupérer un rapport sur la machine hôte, puis poursuivre avec les commandes Docker essentielles liées à l’<strong>interaction</strong>, au <strong>cycle de vie</strong>, à l’<strong>inspection</strong> et au <strong>monitoring</strong>. Le parcours a été réorganisé pour aller d’une mise en situation simple vers des manipulations plus autonomes, tout en restant fidèle aux objectifs du document source.</p>
+</div>
+<section aria-label="Vue d’ensemble du labo" class="document-overview">
+<div class="overview-panel">
+<h2 class="overview-title">table des matières</h2>
+<nav aria-label="Table des matières du labo" class="toc-nav">
+<ul class="toc-list">
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-1">Partie 1 — Préparation de l’environnement et du projet</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-2">Partie 2 — Créer l’application Python et provoquer l’erreur initiale</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-3">Partie 3 — Faire fonctionner l’application en local</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-4">Partie 4 — Conteneuriser l’application et récupérer le rapport</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-5">Partie 5 — Interaction et cycle de vie des conteneurs</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-6">Partie 6 — Inspection et monitoring</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-7">Partie 7 — Bilan final et synthèse</a></li>
+<li class="toc-item toc-level-1"><a class="toc-link" href="#partie-qcm">QCM de validation</a></li>
+<li class="toc-item toc-level-1 toc-item-export"><a class="toc-link" href="#export">Exportation en PDF</a></li>
+</ul>
+</nav>
+</div>
+<div class="overview-panel">
+<h2 class="overview-title">objectifs du labo</h2>
+<ul class="goal-list">
+<li>Vérifier l’environnement Ubuntu requis pour travailler avec Python et Docker.</li>
+<li>Créer une application Python simple qui teste une URL et génère un rapport texte.</li>
+<li>Observer une erreur de dépendance, puis la corriger proprement avec <strong>venv</strong> et <strong>pip</strong>.</li>
+<li>Déclarer la dépendance dans <strong>requirements.txt</strong> et construire une image Docker avec un <strong>Dockerfile</strong>.</li>
+<li>Exécuter un conteneur, lui passer des paramètres et récupérer un fichier produit sur la machine hôte.</li>
+<li>Manipuler les commandes Docker essentielles : <strong>create</strong>, <strong>run</strong>, <strong>start</strong>, <strong>exec</strong>, <strong>cp</strong>, <strong>pause</strong>, <strong>stop</strong>, <strong>rm</strong>, <strong>inspect</strong>, <strong>diff</strong>, <strong>stats</strong> et <strong>system df</strong>.</li>
+</ul>
+</div>
+</section>
+</header>
+
+<section class="part" id="partie-1">
+<div class="part-header"><h2 class="part-title">Partie 1 — Préparation de l’environnement et du projet</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p1-s1">Vérifier les prérequis techniques</h3>
+<div class="section-body">
+<p>Avant de créer votre application, vous devez confirmer que <strong>Python 3</strong>, <strong>pip</strong>, <strong>venv</strong> et <strong>Docker</strong> sont opérationnels. Si l’accès à Docker échoue pour des raisons de permission, corrigez d’abord ce point avant de continuer. L’idée est simple : éviter d’interpréter comme un problème applicatif ce qui relève en réalité d’un problème d’environnement.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — vérifications préalables</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-precheck-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~$</div>
+<div class="code-content" id="linux-precheck-1">
+<div class="line" data-copy="python3 --version" data-help="Cette commande confirme que Python 3 est bien installé. Le labo repose sur Python pour exécuter app.py et créer l’environnement virtuel." data-help-title="Vérifier Python 3" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">python3</span> <span class="param">--version</span></span></div><div class="line" data-copy="python3 -m pip --version" data-help="Cette commande vérifie que pip est disponible. Vous en aurez besoin pour installer requests dans l’environnement virtuel." data-help-title="Vérifier pip" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">python3</span> <span class="param">-m</span> <span class="default">pip</span> <span class="param">--version</span></span></div><div class="line" data-copy="python3 -m venv --help" data-help="Cette commande confirme que le module venv est présent. Sans lui, vous ne pourrez pas isoler les dépendances localement dans le projet." data-help-title="Vérifier venv" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">python3</span> <span class="param">-m</span> <span class="default">venv</span> <span class="param">--help</span></span></div><div class="line" data-copy="docker --version" data-help="Cette commande contrôle que Docker est installé sur la machine Ubuntu avant de commencer la conteneurisation." data-help-title="Vérifier Docker" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">docker</span> <span class="param">--version</span></span></div><div class="line" data-copy="docker ps" data-help="Cette commande vérifie à la fois le client Docker et l’accès au démon. Si elle échoue par permission, il faut corriger l’accès utilisateur avant d’aller plus loin." data-help-title="Tester l’accès au service Docker" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="function">docker</span> <span class="default">ps</span></span></div><div class="line" data-copy="sudo usermod -aG docker $USER" data-help="Si docker ps renvoie une erreur de permission, cette commande autorise l’utilisateur courant à lancer Docker sans sudo après reconnexion." data-help-title="Ajouter l’utilisateur au groupe docker" tabindex="0"><span class="line-no">6</span><span class="line-text"><span class="function">sudo</span> <span class="function">usermod</span> <span class="param">-aG</span> <span class="default">docker</span> <span class="variable">$USER</span></span></div>
+</div></div></section></section>
+<div class="callout spaced-block"><strong>Bon réflexe :</strong> si <code>docker ps</code> fonctionne seulement avec <code>sudo</code>, faites la correction proposée, puis <strong>déconnectez-vous et reconnectez-vous</strong> avant de poursuivre. Vous gagnerez du temps dans toutes les parties suivantes.</div>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+Python 3.x
+pip x.x
+Aide de venv affichée
+Version Docker affichée
+Liste des conteneurs ou sortie vide avec docker ps</pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p1-s2">Créer un dossier de travail propre</h3>
+<div class="section-body">
+<p>Tout le labo doit être réalisé dans un dossier unique nommé <strong>tp-python-conteneur</strong>. Vous y regrouperez <code>app.py</code>, <code>requirements.txt</code>, <code>Dockerfile</code>, <code>report.txt</code> et, plus tard, le dossier <code>reports</code>. Cette discipline facilite les vérifications et les captures.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — préparation du projet</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-project-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~$</div>
+<div class="code-content" id="linux-project-1">
+<div class="line" data-copy="mkdir -p tp-python-conteneur" data-help="Le dossier du labo regroupe app.py, requirements.txt, Dockerfile et report.txt. Cela évite de mélanger les fichiers avec d’autres exercices." data-help-title="Créer le dossier du projet" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">mkdir</span> <span class="param">-p</span> <span class="default">tp-python-conteneur</span></span></div><div class="line" data-copy="cd tp-python-conteneur" data-help="Toutes les créations de fichiers et les commandes Docker suivantes doivent être exécutées depuis ce dossier pour garder un contexte cohérent." data-help-title="Entrer dans le dossier du projet" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">cd</span> <span class="default">tp-python-conteneur</span></span></div><div class="line" data-copy="pwd" data-help="Cette vérification simple permet de confirmer que vous êtes bien dans le dossier du projet avant de créer les fichiers du labo." data-help-title="Vérifier le répertoire courant" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">pwd</span></span></div><div class="line" data-copy="ls" data-help="Au début, le dossier doit être vide ou presque. Cela facilite la vérification finale des fichiers réellement produits pendant le labo." data-help-title="Observer le contenu initial du dossier" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">ls</span></span></div>
+</div></div></section></section>
+<div class="proof callout spaced-block" data-proof-id="p1-proof">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> montrez les vérifications principales réussies puis le dossier <strong>tp-python-conteneur</strong> prêt à recevoir les fichiers du labo.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> pourquoi est-il préférable de commencer dans un dossier de projet dédié avant de construire une image Docker ?
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p1-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-2">
+<div class="part-header"><h2 class="part-title">Partie 2 — Créer l’application Python et provoquer l’erreur initiale</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p2-s1">Créer le fichier <code>app.py</code></h3>
+<div class="section-body">
+<p>L’application demandée est un mini outil de <strong>health check</strong> d’URL. Elle teste une adresse web, mesure le temps de réponse, produit un verdict simple et enregistre les résultats dans un fichier texte. Le but pédagogique n’est pas seulement d’écrire du Python, mais aussi de créer une petite application suffisamment utile pour justifier ensuite l’usage de Docker.</p>
+<div class="code-or-file"><span class="file-label">Créer le fichier <strong>app.py</strong>, puis y coller le code suivant</span></div>
+<section class="snippet-embed">
+<section class="code-window theme-python">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">app.py</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="py-app-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+
+<div class="code-content" id="py-app-1">
+<div class="line" data-copy="import argparse" data-help="Ce module permet de lire des paramètres comme --url, --timeout et --out depuis la ligne de commande. Dans ce labo, il rend l’application testable avec différentes URL sans modifier le code." data-help-title="Importer argparse" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="keyword">import</span> <span class="default">argparse</span></span></div><div class="line" data-copy="import time" data-help="Le module time sert ici à mesurer la durée du test HTTP. C’est lui qui permet de calculer le temps de réponse affiché dans le rapport." data-help-title="Importer time" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="keyword">import</span> <span class="default">time</span></span></div><div class="line" data-copy="from datetime import datetime" data-help="Cette importation permet d’ajouter la date et l’heure dans report.txt. Le rapport devient ainsi traçable et plus utile en contexte de vérification." data-help-title="Importer datetime" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="keyword">from</span> <span class="default">datetime</span> <span class="keyword">import</span> <span class="builtin">datetime</span></span></div><div class="line" data-copy="" data-help="Cette ligne vide améliore la lisibilité du script en séparant les modules standard de la dépendance externe requests." data-help-title="Séparer les imports" tabindex="0"><span class="line-no">4</span><span class="line-text"></span></div><div class="line" data-copy="import requests" data-help="Cette ligne est volontairement importante dans le labo. Au premier lancement, elle provoque l’erreur ModuleNotFoundError si requests n’a pas encore été installée." data-help-title="Importer la dépendance externe" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="keyword">import</span> <span class="default">requests</span></span></div><div class="line" data-copy="" data-help="Cette ligne vide marque la fin de la zone de préparation et annonce le début de la logique applicative." data-help-title="Séparer les imports du code" tabindex="0"><span class="line-no">6</span><span class="line-text"></span></div><div class="line" data-copy="def check_url(url: str, timeout: int) -&gt; dict:" data-help="Cette fonction centralise le test HTTP. Elle reçoit l’adresse à vérifier et le délai maximal, puis retourne un dictionnaire contenant le statut, le temps et le verdict." data-help-title="Définir la fonction de test" tabindex="0"><span class="line-no">7</span><span class="line-text"><span class="keyword">def</span> <span class="function">check_url</span>(url: <span class="default">str</span>, timeout: <span class="default">int</span>) <span class="operator">-&gt;</span> <span class="default">dict</span>:</span></div><div class="line" data-copy="    start = time.perf_counter()" data-help="Le chronomètre est lancé juste avant la requête. Cela permet de mesurer uniquement le temps réellement pris par l’appel HTTP." data-help-title="Démarrer le chronomètre" tabindex="0"><span class="line-no">8</span><span class="line-text">    <span class="default">start</span> <span class="operator">=</span> <span class="default">time</span>.<span class="function">perf_counter</span>()</span></div><div class="line" data-copy="    try:" data-help="Le bloc try sert à intercepter proprement les erreurs réseau. Ainsi, l’application peut produire un verdict et un rapport même si la requête échoue." data-help-title="Encadrer la requête" tabindex="0"><span class="line-no">9</span><span class="line-text">    <span class="keyword">try</span>:</span></div><div class="line" data-copy="        r = requests.get(url, timeout=timeout)" data-help="La fonction requests.get lance le test sur l’URL demandée. Le paramètre timeout évite que l’application reste bloquée trop longtemps si le site ne répond pas." data-help-title="Envoyer la requête HTTP" tabindex="0"><span class="line-no">10</span><span class="line-text">        <span class="default">r</span> <span class="operator">=</span> <span class="default">requests</span>.<span class="function">get</span>(url, timeout<span class="operator">=</span>timeout)</span></div><div class="line" data-copy="        elapsed_ms = (time.perf_counter() - start) * 1000" data-help="Cette ligne calcule la durée écoulée depuis le début du test, puis la convertit en millisecondes pour un affichage plus parlant." data-help-title="Calculer le temps en millisecondes" tabindex="0"><span class="line-no">11</span><span class="line-text">        <span class="default">elapsed_ms</span> <span class="operator">=</span> (<span class="default">time</span>.<span class="function">perf_counter</span>() <span class="operator">-</span> <span class="default">start</span>) <span class="operator">*</span> <span class="number">1000</span></span></div><div class="line" data-copy="        status = r.status_code" data-help="Le code HTTP récupéré ici servira à savoir si le site a répondu correctement. Par exemple, 200 signifie généralement que la page est disponible." data-help-title="Lire le code HTTP" tabindex="0"><span class="line-no">12</span><span class="line-text">        <span class="default">status</span> <span class="operator">=</span> <span class="default">r</span>.<span class="default">status_code</span></span></div><div class="line" data-copy="        ok = 200 &lt;= status &lt; 400" data-help="Cette condition considère comme valides les réponses HTTP comprises entre 200 et 399. On sépare ainsi les réponses normales des erreurs serveur ou client." data-help-title="Déterminer si la réponse est correcte" tabindex="0"><span class="line-no">13</span><span class="line-text">        <span class="default">ok</span> <span class="operator">=</span> <span class="number">200</span> <span class="operator">&lt;=</span> <span class="default">status</span> <span class="operator">&lt;</span> <span class="number">400</span></span></div><div class="line" data-copy="        verdict = &quot;OK&quot; if ok and elapsed_ms &lt; 1000 else (&quot;lent&quot; if ok else &quot;erreur&quot;)" data-help="Le verdict synthétise le résultat du test. Ici, une réponse correcte et rapide donne OK, une réponse correcte mais plus lente donne lent, sinon le verdict devient erreur." data-help-title="Construire le verdict" tabindex="0"><span class="line-no">14</span><span class="line-text">        <span class="default">verdict</span> <span class="operator">=</span> <span class="string">&quot;OK&quot;</span> <span class="keyword">if</span> <span class="default">ok</span> <span class="keyword">and</span> <span class="default">elapsed_ms</span> <span class="operator">&lt;</span> <span class="number">1000</span> <span class="keyword">else</span> (<span class="string">&quot;lent&quot;</span> <span class="keyword">if</span> <span class="default">ok</span> <span class="keyword">else</span> <span class="string">&quot;erreur&quot;</span>)</span></div><div class="line" data-copy="        return {" data-help="La fonction retourne un dictionnaire structuré. Cela facilite ensuite l’affichage à l’écran et l’écriture du rapport texte." data-help-title="Préparer la sortie de la fonction" tabindex="0"><span class="line-no">15</span><span class="line-text">        <span class="keyword">return</span> <span class="operator">{</span></span></div><div class="line" data-copy="            &quot;url&quot;: url," data-help="Cette clé mémorise l’adresse réellement testée. Elle permet de relire le rapport plus tard sans ambiguïté." data-help-title="Conserver l’URL testée" tabindex="0"><span class="line-no">16</span><span class="line-text">            <span class="string">&quot;url&quot;</span>: <span class="default">url</span>,</span></div><div class="line" data-copy="            &quot;status&quot;: status," data-help="Cette ligne enregistre le code HTTP obtenu afin qu’il puisse être affiché dans le terminal puis écrit dans report.txt." data-help-title="Conserver le code HTTP" tabindex="0"><span class="line-no">17</span><span class="line-text">            <span class="string">&quot;status&quot;</span>: <span class="default">status</span>,</span></div><div class="line" data-copy="            &quot;elapsed_ms&quot;: round(elapsed_ms, 1)," data-help="Le temps est arrondi à une décimale pour rendre le rapport plus lisible sans perdre l’information utile." data-help-title="Arrondir le temps de réponse" tabindex="0"><span class="line-no">18</span><span class="line-text">            <span class="string">&quot;elapsed_ms&quot;</span>: <span class="builtin">round</span>(<span class="default">elapsed_ms</span>, <span class="number">1</span>),</span></div><div class="line" data-copy="            &quot;verdict&quot;: verdict," data-help="Le verdict calculé précédemment est stocké pour être réutilisé par la suite dans le terminal et dans le fichier de rapport." data-help-title="Conserver le verdict" tabindex="0"><span class="line-no">19</span><span class="line-text">            <span class="string">&quot;verdict&quot;</span>: <span class="default">verdict</span>,</span></div><div class="line" data-copy="            &quot;error&quot;: &quot;&quot;," data-help="Dans le cas d’un test réussi, le champ error reste vide. Cela permet de garder la même structure de données dans tous les cas." data-help-title="Prévoir un champ erreur vide" tabindex="0"><span class="line-no">20</span><span class="line-text">            <span class="string">&quot;error&quot;</span>: <span class="string">&quot;&quot;</span>,</span></div><div class="line" data-copy="        }" data-help="Cette accolade termine les informations retournées quand la requête s’est bien déroulée." data-help-title="Fermer le dictionnaire de succès" tabindex="0"><span class="line-no">21</span><span class="line-text">        }</span></div><div class="line" data-copy="    except requests.exceptions.RequestException as e:" data-help="Ce bloc capture les erreurs de connexion, de délai ou de résolution DNS. L’application continue alors proprement et signale l’échec dans le rapport." data-help-title="Gérer les erreurs réseau" tabindex="0"><span class="line-no">22</span><span class="line-text">    <span class="keyword">except</span> <span class="default">requests</span>.<span class="default">exceptions</span>.<span class="default">RequestException</span> <span class="keyword">as</span> <span class="default">e</span>:</span></div><div class="line" data-copy="        elapsed_ms = (time.perf_counter() - start) * 1000" data-help="Même lorsque la requête échoue, on calcule le temps écoulé. Cela donne une information utile pour comprendre à quel moment l’erreur s’est produite." data-help-title="Mesurer même en cas d’erreur" tabindex="0"><span class="line-no">23</span><span class="line-text">        <span class="default">elapsed_ms</span> <span class="operator">=</span> (<span class="default">time</span>.<span class="function">perf_counter</span>() <span class="operator">-</span> <span class="default">start</span>) <span class="operator">*</span> <span class="number">1000</span></span></div><div class="line" data-copy="        return {" data-help="Au lieu de faire planter tout le programme, la fonction renvoie ici un dictionnaire cohérent décrivant l’erreur." data-help-title="Retourner un résultat d’échec" tabindex="0"><span class="line-no">24</span><span class="line-text">        <span class="keyword">return</span> <span class="operator">{</span></span></div><div class="line" data-copy="            &quot;url&quot;: url," data-help="On garde l’URL testée même en cas d’échec afin que le rapport reste complet et exploitable." data-help-title="Rappeler l’URL en échec" tabindex="0"><span class="line-no">25</span><span class="line-text">            <span class="string">&quot;url&quot;</span>: <span class="default">url</span>,</span></div><div class="line" data-copy="            &quot;status&quot;: None," data-help="Quand la requête n’aboutit pas, il n’y a pas de code HTTP à afficher. La valeur None montre clairement cette absence." data-help-title="Signaler l’absence de code HTTP" tabindex="0"><span class="line-no">26</span><span class="line-text">            <span class="string">&quot;status&quot;</span>: <span class="default">None</span>,</span></div><div class="line" data-copy="            &quot;elapsed_ms&quot;: round(elapsed_ms, 1)," data-help="Le rapport garde malgré tout la durée observée avant l’erreur, ce qui peut aider au diagnostic." data-help-title="Conserver le temps mesuré" tabindex="0"><span class="line-no">27</span><span class="line-text">            <span class="string">&quot;elapsed_ms&quot;</span>: <span class="builtin">round</span>(<span class="default">elapsed_ms</span>, <span class="number">1</span>),</span></div><div class="line" data-copy="            &quot;verdict&quot;: &quot;erreur&quot;," data-help="Cette valeur permet d’unifier l’affichage final quand la requête n’a pas pu être menée jusqu’au bout." data-help-title="Forcer le verdict erreur" tabindex="0"><span class="line-no">28</span><span class="line-text">            <span class="string">&quot;verdict&quot;</span>: <span class="string">&quot;erreur&quot;</span>,</span></div><div class="line" data-copy="            &quot;error&quot;: str(e)," data-help="Le texte de l’erreur est converti en chaîne pour être affiché à l’écran puis écrit dans le fichier de rapport." data-help-title="Conserver le message d’exception" tabindex="0"><span class="line-no">29</span><span class="line-text">            <span class="string">&quot;error&quot;</span>: <span class="builtin">str</span>(e),</span></div><div class="line" data-copy="        }" data-help="Cette accolade termine la structure de retour utilisée lorsque la requête a échoué." data-help-title="Fermer le dictionnaire d’échec" tabindex="0"><span class="line-no">30</span><span class="line-text">        }</span></div><div class="line" data-copy="" data-help="Cette ligne vide améliore la lecture du script en séparant la logique de test de la logique d’enregistrement." data-help-title="Séparer les fonctions" tabindex="0"><span class="line-no">31</span><span class="line-text"></span></div><div class="line" data-copy="def save_report(result: dict, filename: str) -&gt; None:" data-help="Cette fonction reçoit le résultat du test et le nom du fichier de sortie. Elle centralise l’écriture de report.txt au lieu de mélanger cela dans main." data-help-title="Définir la fonction d’écriture du rapport" tabindex="0"><span class="line-no">32</span><span class="line-text"><span class="keyword">def</span> <span class="function">save_report</span>(result: <span class="default">dict</span>, filename: <span class="default">str</span>) <span class="operator">-&gt;</span> <span class="default">None</span>:</span></div><div class="line" data-copy="    now = datetime.now().strftime(&quot;%Y-%m-%d %H:%M:%S&quot;)" data-help="Cette ligne crée une date lisible qui sera écrite au début du rapport. Elle donne une trace temporelle précise de l’exécution." data-help-title="Formater la date du rapport" tabindex="0"><span class="line-no">33</span><span class="line-text">    <span class="default">now</span> <span class="operator">=</span> <span class="builtin">datetime</span>.<span class="function">now</span>().<span class="function">strftime</span>(<span class="string">&quot;%Y-%m-%d %H:%M:%S&quot;</span>)</span></div><div class="line" data-copy="    lines = [" data-help="On prépare ici une liste de chaînes qui seront ensuite assemblées avec des retours à la ligne dans le fichier texte." data-help-title="Préparer les lignes du rapport" tabindex="0"><span class="line-no">34</span><span class="line-text">    <span class="default">lines</span> <span class="operator">=</span> [</span></div><div class="line" data-copy="        f&quot;date: {now}&quot;," data-help="La première ligne du rapport indique la date et l’heure du test." data-help-title="Ajouter la date" tabindex="0"><span class="line-no">35</span><span class="line-text">        <span class="string">f&quot;date: {now}&quot;</span>,</span></div><div class="line" data-copy="        f&quot;url: {result[&#x27;url&#x27;]}&quot;," data-help="Cette ligne enregistre l’URL effectivement testée dans le rapport." data-help-title="Ajouter l’URL" tabindex="0"><span class="line-no">36</span><span class="line-text">        <span class="string">f&quot;url: {result[&#x27;url&#x27;]}&quot;</span>,</span></div><div class="line" data-copy="        f&quot;status: {result[&#x27;status&#x27;]}&quot;," data-help="Le code HTTP ou la valeur None sont écrits dans le fichier pour garder une trace du résultat technique." data-help-title="Ajouter le statut" tabindex="0"><span class="line-no">37</span><span class="line-text">        <span class="string">f&quot;status: {result[&#x27;status&#x27;]}&quot;</span>,</span></div><div class="line" data-copy="        f&quot;temps_ms: {result[&#x27;elapsed_ms&#x27;]}&quot;," data-help="Cette ligne conserve le temps de réponse mesuré afin d’interpréter plus tard le verdict obtenu." data-help-title="Ajouter la durée" tabindex="0"><span class="line-no">38</span><span class="line-text">        <span class="string">f&quot;temps_ms: {result[&#x27;elapsed_ms&#x27;]}&quot;</span>,</span></div><div class="line" data-copy="        f&quot;verdict: {result[&#x27;verdict&#x27;]}&quot;," data-help="Le rapport garde la synthèse lisible du résultat, par exemple OK, lent ou erreur." data-help-title="Ajouter le verdict" tabindex="0"><span class="line-no">39</span><span class="line-text">        <span class="string">f&quot;verdict: {result[&#x27;verdict&#x27;]}&quot;</span>,</span></div><div class="line" data-copy="    ]" data-help="Cette accolade carrée termine la liste principale des informations à écrire." data-help-title="Fermer la liste de lignes" tabindex="0"><span class="line-no">40</span><span class="line-text">    ]</span></div><div class="line" data-copy="    if result[&quot;error&quot;]:" data-help="Si une erreur existe, elle sera ajoutée comme ligne supplémentaire dans le rapport au lieu d’être perdue." data-help-title="Tester la présence d’une erreur" tabindex="0"><span class="line-no">41</span><span class="line-text">    <span class="keyword">if</span> <span class="default">result</span>[<span class="string">&quot;error&quot;</span>]:</span></div><div class="line" data-copy="        lines.append(f&quot;erreur: {result[&#x27;error&#x27;]}&quot;)" data-help="Cette ligne complète le rapport avec le détail de l’exception lorsqu’un problème réseau est survenu." data-help-title="Ajouter le message d’erreur" tabindex="0"><span class="line-no">42</span><span class="line-text">        <span class="default">lines</span>.<span class="function">append</span>(<span class="string">f&quot;erreur: {result[&#x27;error&#x27;]}&quot;</span>)</span></div><div class="line" data-copy="" data-help="Cette ligne vide isole la phase de construction du contenu de la phase d’écriture sur disque." data-help-title="Séparer la préparation de l’écriture" tabindex="0"><span class="line-no">43</span><span class="line-text"></span></div><div class="line" data-copy="    with open(filename, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:" data-help="Le fichier report.txt est ouvert en écriture avec l’encodage UTF-8. Cela garantit un rapport texte proprement enregistré sur le disque." data-help-title="Ouvrir le fichier de sortie" tabindex="0"><span class="line-no">44</span><span class="line-text">    <span class="keyword">with</span> <span class="builtin">open</span>(filename, <span class="string">&quot;w&quot;</span>, encoding<span class="operator">=</span><span class="string">&quot;utf-8&quot;</span>) <span class="keyword">as</span> <span class="default">f</span>:</span></div><div class="line" data-copy="        f.write(&quot;\n&quot;.join(lines) + &quot;\n&quot;)" data-help="Les lignes sont assemblées avec des retours à la ligne pour produire un vrai fichier texte multi-lignes lisible." data-help-title="Écrire toutes les lignes du rapport" tabindex="0"><span class="line-no">45</span><span class="line-text">        <span class="default">f</span>.<span class="function">write</span>(<span class="string">&quot;\n&quot;</span>.<span class="function">join</span>(lines) <span class="operator">+</span> <span class="string">&quot;\n&quot;</span>)</span></div><div class="line" data-copy="" data-help="Cette ligne vide prépare la lecture de la fonction principale main." data-help-title="Séparer les fonctions" tabindex="0"><span class="line-no">46</span><span class="line-text"></span></div><div class="line" data-copy="def main() -&gt; None:" data-help="La fonction main orchestre toute l’exécution : lecture des paramètres, appel du test, affichage et écriture du rapport." data-help-title="Définir le point d’entrée" tabindex="0"><span class="line-no">47</span><span class="line-text"><span class="keyword">def</span> <span class="function">main</span>() <span class="operator">-&gt;</span> <span class="default">None</span>:</span></div><div class="line" data-copy="    parser = argparse.ArgumentParser(description=&quot;Mini health check d&#x27;une URL&quot;)" data-help="Cette ligne prépare l’outil qui lira les options passées après python app.py dans le terminal." data-help-title="Créer l’analyseur d’arguments" tabindex="0"><span class="line-no">48</span><span class="line-text">    <span class="default">parser</span> <span class="operator">=</span> <span class="default">argparse</span>.<span class="builtin">ArgumentParser</span>(description<span class="operator">=</span><span class="string">&quot;Mini health check d&#x27;une URL&quot;</span>)</span></div><div class="line" data-copy="    parser.add_argument(&quot;--url&quot;, default=&quot;https://example.com&quot;, help=&quot;URL à tester&quot;)" data-help="L’utilisateur peut fournir une autre URL, mais si rien n’est donné, le test portera sur https://example.com." data-help-title="Définir l’URL par défaut" tabindex="0"><span class="line-no">49</span><span class="line-text">    <span class="default">parser</span>.<span class="function">add_argument</span>(<span class="string">&quot;--url&quot;</span>, default<span class="operator">=</span><span class="string">&quot;https://example.com&quot;</span>, help<span class="operator">=</span><span class="string">&quot;URL à tester&quot;</span>)</span></div><div class="line" data-copy="    parser.add_argument(&quot;--timeout&quot;, type=int, default=5, help=&quot;Timeout en secondes&quot;)" data-help="Cette option permet de limiter l’attente réseau. Elle est utile pour les tests en environnement instable ou lors de simulations." data-help-title="Définir le délai maximal" tabindex="0"><span class="line-no">50</span><span class="line-text">    <span class="default">parser</span>.<span class="function">add_argument</span>(<span class="string">&quot;--timeout&quot;</span>, type<span class="operator">=</span><span class="default">int</span>, default<span class="operator">=</span><span class="number">5</span>, help<span class="operator">=</span><span class="string">&quot;Timeout en secondes&quot;</span>)</span></div><div class="line" data-copy="    parser.add_argument(&quot;--out&quot;, default=&quot;report.txt&quot;, help=&quot;Nom du rapport&quot;)" data-help="Cette option permet de choisir où le rapport sera enregistré. Elle devient particulièrement utile lors du montage d’un volume Docker vers /out." data-help-title="Définir le nom du fichier de sortie" tabindex="0"><span class="line-no">51</span><span class="line-text">    <span class="default">parser</span>.<span class="function">add_argument</span>(<span class="string">&quot;--out&quot;</span>, default<span class="operator">=</span><span class="string">&quot;report.txt&quot;</span>, help<span class="operator">=</span><span class="string">&quot;Nom du rapport&quot;</span>)</span></div><div class="line" data-copy="    args = parser.parse_args()" data-help="Les valeurs réellement passées par l’utilisateur sont récupérées ici et stockées dans args." data-help-title="Lire les arguments du terminal" tabindex="0"><span class="line-no">52</span><span class="line-text">    <span class="default">args</span> <span class="operator">=</span> <span class="default">parser</span>.<span class="function">parse_args</span>()</span></div><div class="line" data-copy="" data-help="Cette ligne vide améliore la lisibilité avant l’appel principal à la fonction de test." data-help-title="Séparer la lecture des paramètres" tabindex="0"><span class="line-no">53</span><span class="line-text"></span></div><div class="line" data-copy="    result = check_url(args.url, args.timeout)" data-help="Le résultat du test est stocké dans une variable unique qui sera réutilisée pour l’affichage et pour report.txt." data-help-title="Lancer le test HTTP" tabindex="0"><span class="line-no">54</span><span class="line-text">    <span class="default">result</span> <span class="operator">=</span> <span class="function">check_url</span>(args.url, args.timeout)</span></div><div class="line" data-copy="" data-help="Cette ligne vide annonce la phase d’affichage des résultats dans le terminal." data-help-title="Séparer le calcul de l’affichage" tabindex="0"><span class="line-no">55</span><span class="line-text"></span></div><div class="line" data-copy="    print(&quot;url:&quot;, result[&quot;url&quot;])" data-help="Cette ligne montre à l’écran l’adresse réellement testée." data-help-title="Afficher l’URL" tabindex="0"><span class="line-no">56</span><span class="line-text">    <span class="builtin">print</span>(<span class="string">&quot;url:&quot;</span>, result[<span class="string">&quot;url&quot;</span>])</span></div><div class="line" data-copy="    print(&quot;status:&quot;, result[&quot;status&quot;])" data-help="Le code HTTP ou None apparaissent ici directement dans le terminal." data-help-title="Afficher le statut HTTP" tabindex="0"><span class="line-no">57</span><span class="line-text">    <span class="builtin">print</span>(<span class="string">&quot;status:&quot;</span>, result[<span class="string">&quot;status&quot;</span>])</span></div><div class="line" data-copy="    print(&quot;temps_ms:&quot;, result[&quot;elapsed_ms&quot;])" data-help="Cette ligne présente le temps de réponse observé pour l’URL testée." data-help-title="Afficher le temps mesuré" tabindex="0"><span class="line-no">58</span><span class="line-text">    <span class="builtin">print</span>(<span class="string">&quot;temps_ms:&quot;</span>, result[<span class="string">&quot;elapsed_ms&quot;</span>])</span></div><div class="line" data-copy="    print(&quot;verdict:&quot;, result[&quot;verdict&quot;])" data-help="Le verdict synthétique devient visible immédiatement dans le terminal." data-help-title="Afficher le verdict" tabindex="0"><span class="line-no">59</span><span class="line-text">    <span class="builtin">print</span>(<span class="string">&quot;verdict:&quot;</span>, result[<span class="string">&quot;verdict&quot;</span>])</span></div><div class="line" data-copy="    if result[&quot;error&quot;]:" data-help="Si le test a échoué, l’application ajoutera aussi le détail de l’erreur dans le terminal." data-help-title="Tester si une erreur doit être affichée" tabindex="0"><span class="line-no">60</span><span class="line-text">    <span class="keyword">if</span> result[<span class="string">&quot;error&quot;</span>]:</span></div><div class="line" data-copy="        print(&quot;erreur:&quot;, result[&quot;error&quot;])" data-help="Cette ligne n’apparaît que si une erreur a réellement été capturée pendant la requête." data-help-title="Afficher l’erreur éventuelle" tabindex="0"><span class="line-no">61</span><span class="line-text">        <span class="builtin">print</span>(<span class="string">&quot;erreur:&quot;</span>, result[<span class="string">&quot;error&quot;</span>])</span></div><div class="line" data-copy="" data-help="Cette ligne vide prépare la sauvegarde du rapport sur disque." data-help-title="Séparer l’affichage de l’écriture" tabindex="0"><span class="line-no">62</span><span class="line-text"></span></div><div class="line" data-copy="    save_report(result, args.out)" data-help="Le rapport texte est généré ici à partir du résultat du test. Dans Docker, cette ligne reste identique : seul le chemin de sortie peut changer." data-help-title="Écrire report.txt" tabindex="0"><span class="line-no">63</span><span class="line-text">    <span class="function">save_report</span>(result, args.out)</span></div><div class="line" data-copy="    print(&quot;rapport:&quot;, args.out)" data-help="Cette dernière ligne confirme dans le terminal le nom du fichier produit." data-help-title="Afficher l’emplacement du rapport" tabindex="0"><span class="line-no">64</span><span class="line-text">    <span class="builtin">print</span>(<span class="string">&quot;rapport:&quot;</span>, args.out)</span></div><div class="line" data-copy="" data-help="Cette ligne vide rend la fin du script plus lisible." data-help-title="Séparer la fonction principale du point d’entrée" tabindex="0"><span class="line-no">65</span><span class="line-text"></span></div><div class="line" data-copy="if __name__ == &quot;__main__&quot;:" data-help="Cette condition garantit que main est lancé quand app.py est exécuté directement depuis le terminal." data-help-title="Tester l’exécution directe du script" tabindex="0"><span class="line-no">66</span><span class="line-text"><span class="keyword">if</span> <span class="default">__name__</span> <span class="operator">==</span> <span class="string">&quot;__main__&quot;</span>:</span></div><div class="line" data-copy="    main()" data-help="Cette ligne lance réellement le programme quand le fichier est exécuté." data-help-title="Démarrer le programme" tabindex="0"><span class="line-no">67</span><span class="line-text">    <span class="function">main</span>()</span></div>
+</div></div></section></section>
+<div class="callout spaced-block"><strong>Point d’attention :</strong> le code ci-dessus est corrigé pour que l’écriture du rapport fonctionne proprement avec <code>"
+".join(lines)</code>. Le document source contenait une rupture visuelle dans cette portion ; elle a été normalisée ici pour garantir un script exécutable.</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p2-s2">Lancer l’application avant l’installation de la dépendance</h3>
+<div class="section-body">
+<p>Cette étape est volontairement conçue pour <strong>échouer</strong>. Le but est de constater que le code dépend d’une bibliothèque externe nommée <strong>requests</strong>. Le message d’erreur obtenu servira ensuite de preuve pédagogique : on ne corrige pas un problème abstrait, on corrige un problème observé.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — premier lancement volontairement en échec</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-run-error-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~/tp-python-conteneur$</div>
+<div class="code-content" id="linux-run-error-1">
+<div class="line" data-copy="python3 app.py" data-help="Cette exécution est volontaire : elle doit échouer pour montrer que le code dépend de requests. C’est un point pédagogique central du labo." data-help-title="Lancer le script sans dépendance installée" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">python3</span> <span class="default">app.py</span></span></div>
+</div></div></section></section>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+Traceback (most recent call last):
+  ...
+ModuleNotFoundError: No module named &#x27;requests&#x27;</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p2-proof">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> capturez le premier lancement de <strong>app.py</strong> avec l’erreur <strong>ModuleNotFoundError</strong> clairement visible.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> que vous apprend exactement cette erreur sur le rôle des dépendances externes dans un projet Python ?
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p2-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-3">
+<div class="part-header"><h2 class="part-title">Partie 3 — Faire fonctionner l’application en local</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p3-s1">Installer la dépendance dans un environnement virtuel</h3>
+<div class="section-body">
+<p>Vous allez maintenant corriger le problème <strong>sans installer globalement</strong> la dépendance sur la machine. L’environnement virtuel permet d’isoler le projet et de garder un comportement propre, reproductible et facile à transférer vers Docker.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — installation locale avec venv et pip</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-venv-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~/tp-python-conteneur$</div>
+<div class="code-content" id="linux-venv-1">
+<div class="line" data-copy="python3 -m venv venv" data-help="Cette commande construit un environnement Python isolé dans le dossier venv. Les paquets installés ici resteront liés à ce projet." data-help-title="Créer l’environnement virtuel" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">python3</span> <span class="param">-m</span> <span class="default">venv</span> <span class="default">venv</span></span></div><div class="line" data-copy="source venv/bin/activate" data-help="Une fois activé, python et pip pointent vers l’environnement local du projet au lieu de la machine globale." data-help-title="Activer l’environnement virtuel" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">source</span> <span class="default">venv/bin/activate</span></span></div><div class="line" data-copy="which python" data-help="Le chemin affiché doit contenir venv. C’est la preuve que l’environnement virtuel est bien en cours d’utilisation." data-help-title="Vérifier le Python actif" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">which</span> <span class="default">python</span></span></div><div class="line" data-copy="pip install requests" data-help="Cette commande installe requests dans l’environnement virtuel. Le script pourra alors importer la bibliothèque et fonctionner." data-help-title="Installer la dépendance manquante" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">pip</span> <span class="function">install</span> <span class="default">requests</span></span></div><div class="line" data-copy="python app.py" data-help="Après l’installation de requests, le script doit produire un statut HTTP, un verdict et un fichier report.txt." data-help-title="Relancer le script après installation" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="function">python</span> <span class="default">app.py</span></span></div><div class="line" data-copy="cat report.txt" data-help="Cette commande permet de vérifier le contenu exact du fichier produit par l’application locale." data-help-title="Lire le rapport généré" tabindex="0"><span class="line-no">6</span><span class="line-text"><span class="function">cat</span> <span class="default">report.txt</span></span></div>
+</div></div></section></section>
+<div class="code-or-file">
+<span class="file-label">Contenu à enregistrer dans <strong>requirements.txt</strong></span>
+<div class="codewrap">
+<div class="codebar">
+<span class="codelabel">Contenu du fichier requirements.txt</span>
+<button class="copybtn" data-copy-target="file-requirements-1" type="button">Copier</button>
+</div>
+<pre class="shell" id="file-requirements-1">requests</pre>
+</div>
+</div>
+<div class="inline-tip">Le fichier <strong>requirements.txt</strong> contient seulement la dépendance directe <code>requests</code>. Les dépendances secondaires seront gérées automatiquement par <code>pip</code>.</div>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+url: https://example.com
+status: 200
+temps_ms: 123.4
+verdict: OK
+rapport: report.txt</pre>
+</div>
+</div>
+</div>
+<div class="callout spaced-block"><strong>À vérifier :</strong> après le lancement réussi, le fichier <code>report.txt</code> doit exister dans le dossier du projet et contenir au moins la date, l’URL, le statut, le temps et le verdict.</div>
+<div class="proof callout spaced-block" data-proof-id="p3-proof">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> montrez l’environnement virtuel actif, l’installation de <strong>requests</strong>, l’exécution réussie de <strong>python app.py</strong> et la présence de <strong>report.txt</strong>.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> en quoi l’utilisation de <code>venv</code> prépare-t-elle naturellement la conteneurisation de l’application ?
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p3-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-4">
+<div class="part-header"><h2 class="part-title">Partie 4 — Conteneuriser l’application et récupérer le rapport</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p4-s1">Créer le <code>Dockerfile</code> et construire l’image</h3>
+<div class="section-body">
+<p>Le <strong>Dockerfile</strong> sert à décrire comment reconstruire automatiquement un environnement d’exécution complet pour votre application. Ici, l’objectif est de retrouver le même comportement que localement, mais <strong>sans dépendre d’une installation manuelle de requests sur la machine hôte</strong>.</p>
+<div class="code-or-file">
+<span class="file-label">Contenu à enregistrer dans <strong>Dockerfile</strong></span>
+<div class="codewrap">
+<div class="codebar">
+<span class="codelabel">Contenu du fichier Dockerfile</span>
+<button class="copybtn" data-copy-target="file-dockerfile-1" type="button">Copier</button>
+</div>
+<pre class="shell" id="file-dockerfile-1">FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+
+CMD [&quot;python&quot;, &quot;app.py&quot;]</pre>
+</div>
+</div>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — construction et exécution Docker</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-docker-build-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~/tp-python-conteneur$</div>
+<div class="code-content" id="linux-docker-build-1">
+<div class="line" data-copy="docker build -t tp-python-requests ." data-help="Docker lit le Dockerfile du dossier courant et crée une image nommée tp-python-requests contenant Python, requests et app.py." data-help-title="Construire l’image Docker" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">docker</span> <span class="default">build</span> <span class="param">-t</span> <span class="default">tp-python-requests</span> <span class="default">.</span></span></div><div class="line" data-copy="docker run --rm tp-python-requests" data-help="Cette commande lance le conteneur et supprime automatiquement le conteneur après l’exécution. Elle vérifie que CMD fonctionne comme prévu." data-help-title="Exécuter le conteneur avec la commande par défaut" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">docker</span> <span class="default">run</span> <span class="param">--rm</span> <span class="default">tp-python-requests</span></span></div><div class="line" data-copy="docker run --rm tp-python-requests python app.py --url https://example.com --timeout 5" data-help="Ici, on remplace la commande par défaut pour transmettre explicitement une URL et un délai maximal au script à l’intérieur du conteneur." data-help-title="Passer des paramètres à l’application conteneurisée" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">docker</span> <span class="default">run</span> <span class="param">--rm</span> <span class="default">tp-python-requests</span> <span class="default">python</span> <span class="default">app.py</span> <span class="param">--url</span> <span class="string">https://example.com</span> <span class="param">--timeout</span> <span class="number">5</span></span></div><div class="line" data-copy="mkdir -p reports" data-help="Ce dossier recevra report.txt généré dans le conteneur grâce à un montage de volume." data-help-title="Créer un dossier de sortie sur l’hôte" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">mkdir</span> <span class="param">-p</span> <span class="default">reports</span></span></div><div class="line" data-copy="docker run --rm -v &quot;$PWD/reports:/out&quot; tp-python-requests python app.py --url https://example.com --out /out/report.txt" data-help="Le dossier local reports est monté dans /out dans le conteneur. Le rapport écrit vers /out/report.txt reste donc disponible sur la machine hôte après la fin du conteneur." data-help-title="Monter un volume pour récupérer le rapport" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="function">docker</span> <span class="default">run</span> <span class="param">--rm</span> <span class="param">-v</span> <span class="string">&quot;$PWD/reports:/out&quot;</span> <span class="default">tp-python-requests</span> <span class="default">python</span> <span class="default">app.py</span> <span class="param">--url</span> <span class="string">https://example.com</span> <span class="param">--out</span> <span class="default">/out/report.txt</span></span></div><div class="line" data-copy="ls reports" data-help="Cette commande doit montrer report.txt dans le dossier local reports. Elle prouve que l’échange de fichier via volume fonctionne." data-help-title="Vérifier le rapport côté hôte" tabindex="0"><span class="line-no">6</span><span class="line-text"><span class="function">ls</span> <span class="default">reports</span></span></div>
+</div></div></section></section>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+Étapes de build réussies
+image tp-python-requests créée
+url: https://example.com
+status: 200
+verdict: OK
+rapport: report.txt</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p4-proof-build">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> montrez le <strong>docker build</strong> réussi puis une exécution <strong>docker run --rm tp-python-requests</strong> avec un verdict visible.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p4-s2">Récupérer <code>report.txt</code> sur la machine hôte</h3>
+<div class="section-body">
+<p>Par défaut, le fichier <code>report.txt</code> créé dans le conteneur reste à l’intérieur du conteneur. Pour le conserver sur la machine, vous devez monter un <strong>volume</strong> entre un dossier local et un dossier du conteneur. C’est une manipulation très fréquente dans les usages réels de Docker.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Élément</th><th>Dans ce labo</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>Dossier hôte</td><td><code>$PWD/reports</code></td><td>emplacement local où conserver le rapport après l’exécution</td></tr>
+<tr><td>Dossier conteneur</td><td><code>/out</code></td><td>point de montage visible par l’application dans le conteneur</td></tr>
+<tr><td>Fichier produit</td><td><code>/out/report.txt</code></td><td>rapport écrit dans le volume pour qu’il reste disponible sur l’hôte</td></tr>
+</tbody>
+</table>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p4-proof-volume">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> montrez le dossier <strong>reports</strong> sur la machine hôte avec le fichier <strong>report.txt</strong> produit par le conteneur.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> expliquez avec vos mots la différence entre un fichier créé uniquement dans le conteneur et un fichier écrit dans un volume monté.
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p4-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-5">
+<div class="part-header"><h2 class="part-title">Partie 5 — Interaction et cycle de vie des conteneurs</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p5-s1">Créer, démarrer et interagir avec des conteneurs</h3>
+<div class="section-body">
+<p>Dans cette partie, vous distinguez clairement les verbes <strong>create</strong>, <strong>start</strong> et <strong>run</strong>, puis vous interagissez avec un service <strong>nginx</strong>. Cette progression a été conservée du document source, mais réorganisée pour mieux faire ressortir les différences entre les commandes.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — interaction avec les conteneurs</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-docker-interaction-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~$</div>
+<div class="code-content" id="linux-docker-interaction-1">
+<div class="line" data-copy="docker container create --name test1 alpine sleep 30" data-help="La sous-commande create prépare un conteneur mais ne l’exécute pas immédiatement. Cela permet de bien distinguer création et démarrage." data-help-title="Créer un conteneur sans le lancer" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">docker</span> <span class="default">container</span> <span class="default">create</span> <span class="param">--name</span> <span class="default">test1</span> <span class="default">alpine</span> <span class="default">sleep</span> <span class="number">30</span></span></div><div class="line" data-copy="docker container start -a test1" data-help="L’option -a attache la sortie du conteneur au terminal. Vous voyez donc directement le comportement du processus sleep." data-help-title="Démarrer et attacher le terminal" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">docker</span> <span class="default">container</span> <span class="default">start</span> <span class="param">-a</span> <span class="default">test1</span></span></div><div class="line" data-copy="docker run --rm alpine echo &quot;Bonjour Docker !&quot;" data-help="Ici, run fait en une seule étape la création, le démarrage puis la suppression automatique du conteneur après affichage du message." data-help-title="Créer et lancer un conteneur éphémère" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">docker</span> <span class="default">run</span> <span class="param">--rm</span> <span class="default">alpine</span> <span class="default">echo</span> <span class="string">&quot;Bonjour Docker !&quot;</span></span></div><div class="line" data-copy="docker run -d --name web1 -p 8080:80 nginx" data-help="Le conteneur web1 exécute nginx en arrière-plan et publie le port 80 du conteneur sur le port 8080 de la machine hôte." data-help-title="Lancer nginx en mode détaché" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">docker</span> <span class="default">run</span> <span class="param">-d</span> <span class="param">--name</span> <span class="default">web1</span> <span class="param">-p</span> <span class="number">8080:80</span> <span class="default">nginx</span></span></div><div class="line" data-copy="docker exec -it web1 sh" data-help="Cette commande permet d’entrer dans le conteneur déjà en cours d’exécution pour observer son environnement interne." data-help-title="Ouvrir un shell dans le conteneur" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="function">docker</span> <span class="default">exec</span> <span class="param">-it</span> <span class="default">web1</span> <span class="default">sh</span></span></div><div class="line" data-copy="whoami" data-help="Une fois dans le shell du conteneur, cette commande indique sous quel utilisateur les commandes sont exécutées." data-help-title="Identifier l’utilisateur courant" tabindex="0"><span class="line-no">6</span><span class="line-text"><span class="function">whoami</span></span></div><div class="line" data-copy="hostname" data-help="Dans un shell conteneur, hostname renvoie généralement un identifiant dérivé du conteneur. Cela permet de comprendre où l’on se trouve réellement." data-help-title="Afficher le nom du conteneur" tabindex="0"><span class="line-no">7</span><span class="line-text"><span class="function">hostname</span></span></div><div class="line" data-copy="exit" data-help="Cette commande ferme la session interactive ouverte avec docker exec -it web1 sh." data-help-title="Quitter le shell du conteneur" tabindex="0"><span class="line-no">8</span><span class="line-text"><span class="function">exit</span></span></div><div class="line" data-copy="docker exec web1 touch /usr/share/nginx/html/test.txt" data-help="Le fichier test.txt est créé dans le répertoire servi par nginx. Il servira ensuite à illustrer docker cp." data-help-title="Créer un fichier dans le conteneur" tabindex="0"><span class="line-no">9</span><span class="line-text"><span class="function">docker</span> <span class="default">exec</span> <span class="default">web1</span> <span class="function">touch</span> <span class="default">/usr/share/nginx/html/test.txt</span></span></div><div class="line" data-copy="docker cp web1:/usr/share/nginx/html/test.txt ./test.txt" data-help="Cette commande transfère le fichier créé dans le conteneur vers le dossier courant sur la machine hôte." data-help-title="Copier un fichier du conteneur vers l’hôte" tabindex="0"><span class="line-no">10</span><span class="line-text"><span class="function">docker</span> <span class="default">cp</span> <span class="default">web1:/usr/share/nginx/html/test.txt</span> <span class="default">./test.txt</span></span></div>
+</div></div></section></section>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+ID du conteneur test1 retourné
+Le conteneur démarre puis termine après sleep 30
+Bonjour Docker !
+ID du conteneur web1
+Page nginx accessible sur http://localhost:8080
+Le fichier test.txt est copié sur la machine hôte</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p5-proof-web1">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> montrez au moins deux éléments parmi les suivants : création de <strong>test1</strong>, message <strong>Bonjour Docker !</strong>, page <strong>nginx</strong> dans le navigateur, shell dans <strong>web1</strong> ou fichier <strong>test.txt</strong> copié vers l’hôte.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+</div>
+</section>
+<section class="section-block line-section">
+<h3 class="section-title" id="p5-s2">Mettre en pause, reprendre, arrêter et supprimer</h3>
+<div class="section-body">
+<p>Vous allez maintenant piloter l’état du conteneur <strong>web1</strong>. L’idée n’est pas seulement de mémoriser des commandes, mais de comprendre à quoi elles servent dans une vraie séquence d’exploitation.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — cycle de vie du conteneur</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-docker-lifecycle-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~$</div>
+<div class="code-content" id="linux-docker-lifecycle-1">
+<div class="line" data-copy="docker pause web1" data-help="La commande pause fige temporairement les processus du conteneur sans le détruire ni l’arrêter complètement." data-help-title="Mettre en pause le conteneur" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">docker</span> <span class="default">pause</span> <span class="default">web1</span></span></div><div class="line" data-copy="docker ps" data-help="Après pause ou reprise, docker ps permet de vérifier l’état visible du conteneur depuis Docker." data-help-title="Observer l’état courant des conteneurs" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">docker</span> <span class="default">ps</span></span></div><div class="line" data-copy="docker unpause web1" data-help="Cette commande relance l’exécution normale du conteneur après une pause temporaire." data-help-title="Reprendre le conteneur" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">docker</span> <span class="default">unpause</span> <span class="default">web1</span></span></div><div class="line" data-copy="docker top web1" data-help="La commande top montre quels processus tournent réellement dans le conteneur. C’est utile pour le diagnostic et la compréhension du cycle de vie." data-help-title="Lister les processus du conteneur" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">docker</span> <span class="default">top</span> <span class="default">web1</span></span></div><div class="line" data-copy="docker stop web1" data-help="La commande stop met fin au conteneur en demandant d’abord un arrêt propre du processus principal." data-help-title="Arrêter proprement le conteneur" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="function">docker</span> <span class="default">stop</span> <span class="default">web1</span></span></div><div class="line" data-copy="docker rm web1" data-help="Une fois arrêté, le conteneur peut être supprimé pour libérer de l’espace et éviter l’accumulation d’objets inutiles." data-help-title="Supprimer le conteneur arrêté" tabindex="0"><span class="line-no">6</span><span class="line-text"><span class="function">docker</span> <span class="default">rm</span> <span class="default">web1</span></span></div><div class="line" data-copy="docker ps -a" data-help="Cette commande affiche aussi les conteneurs arrêtés. Si web1 n’apparaît plus, la suppression a bien réussi." data-help-title="Vérifier la suppression finale" tabindex="0"><span class="line-no">7</span><span class="line-text"><span class="function">docker</span> <span class="default">ps</span> <span class="param">-a</span></span></div>
+</div></div></section></section>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+web1 passe par les états pause puis running
+Les processus du conteneur sont visibles avec docker top
+Le conteneur est arrêté puis supprimé
+web1 n’apparaît plus dans docker ps -a</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p5-proof-lifecycle">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> montrez les commandes du cycle de vie de <strong>web1</strong> avec la preuve finale que le conteneur n’existe plus dans <strong>docker ps -a</strong>.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> quelle est la différence pratique entre <code>pause</code>, <code>stop</code> et <code>rm</code> ?
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p5-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-6">
+<div class="part-header"><h2 class="part-title">Partie 6 — Inspection et monitoring</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p6-s1">Explorer la configuration du conteneur</h3>
+<div class="section-body">
+<p>La phase d’inspection sert à comprendre ce qu’un conteneur est réellement en train d’exécuter, comment il est configuré et ce qui a changé depuis l’image d’origine. Pour cela, vous recréez un second service nommé <strong>web2</strong>, puis vous utilisez des commandes ciblées d’analyse.</p>
+<section class="snippet-embed">
+<section class="code-window theme-linux">
+<div class="window-header">
+<div class="window-controls"><span></span><span></span><span></span></div>
+<div class="window-title">Terminal Ubuntu — inspection et monitoring</div>
+<button class="copy-btn" data-copy-mode="plain" data-copy-target="linux-docker-inspect-1" type="button">Copier</button>
+</div>
+<div class="code-body">
+<div class="terminal-intro">etudiant@ubuntu:~$</div>
+<div class="code-content" id="linux-docker-inspect-1">
+<div class="line" data-copy="docker run -d --name web2 -p 8081:80 nginx" data-help="Ce conteneur sert aux commandes d’inspection et de suivi sans toucher à web1, déjà utilisé dans la partie précédente." data-help-title="Créer un second conteneur de test" tabindex="0"><span class="line-no">1</span><span class="line-text"><span class="function">docker</span> <span class="default">run</span> <span class="param">-d</span> <span class="param">--name</span> <span class="default">web2</span> <span class="param">-p</span> <span class="number">8081:80</span> <span class="default">nginx</span></span></div><div class="line" data-copy="docker inspect web2" data-help="Cette commande affiche la description complète du conteneur sous forme JSON : réseau, image, volumes, configuration, etc." data-help-title="Inspecter toute la configuration JSON" tabindex="0"><span class="line-no">2</span><span class="line-text"><span class="function">docker</span> <span class="default">inspect</span> <span class="default">web2</span></span></div><div class="line" data-copy="docker inspect --format=&#x27;{{.Config.Env}}&#x27; web2" data-help="Le format personnalisé réduit la sortie à l’information voulue. Ici, on ne garde que la liste des variables d’environnement du conteneur." data-help-title="Extraire uniquement les variables d’environnement" tabindex="0"><span class="line-no">3</span><span class="line-text"><span class="function">docker</span> <span class="default">inspect</span> <span class="param">--format=&#x27;{{.Config.Env}}&#x27;</span> <span class="default">web2</span></span></div><div class="line" data-copy="docker diff web2" data-help="La commande diff montre les changements du système de fichiers du conteneur par rapport à son image d’origine." data-help-title="Comparer les fichiers modifiés" tabindex="0"><span class="line-no">4</span><span class="line-text"><span class="function">docker</span> <span class="default">diff</span> <span class="default">web2</span></span></div><div class="line" data-copy="docker stats" data-help="docker stats suit l’utilisation des ressources des conteneurs en direct. Utilisez Ctrl+C pour revenir au terminal." data-help-title="Surveiller CPU et mémoire en temps réel" tabindex="0"><span class="line-no">5</span><span class="line-text"><span class="function">docker</span> <span class="default">stats</span></span></div><div class="line" data-copy="docker system df" data-help="Cette commande montre l’espace occupé par les images, conteneurs, caches et volumes, ce qui aide au nettoyage et à l’optimisation." data-help-title="Mesurer l’espace disque Docker" tabindex="0"><span class="line-no">6</span><span class="line-text"><span class="function">docker</span> <span class="default">system</span> <span class="default">df</span></span></div><div class="line" data-copy="docker rm -f web2" data-help="À la fin des observations, cette commande supprime web2 même s’il est encore actif." data-help-title="Nettoyer le conteneur de test" tabindex="0"><span class="line-no">7</span><span class="line-text"><span class="function">docker</span> <span class="default">rm</span> <span class="param">-f</span> <span class="default">web2</span></span></div>
+</div></div></section></section>
+<div class="callout spaced-block"><strong>Conseil :</strong> les sorties de <code>docker inspect</code> et <code>docker stats</code> peuvent être longues. Choisissez des captures lisibles et concentrez-vous sur les éléments réellement observables : variables d’environnement, lignes modifiées, consommation CPU/mémoire ou espace disque.</div>
+<div class="resultblock">
+<div aria-label="Affichage sur écran" class="pcframe screen-m">
+<div class="pcinner">
+<pre class="shell resultpre">Exemple de résultat attendu
+web2 est créé sur le port 8081
+La configuration JSON est affichée
+Les variables d’environnement sont visibles
+Les différences de fichiers éventuelles sont listées
+Les statistiques temps réel ou l’espace disque Docker sont affichés</pre>
+</div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p6-proof-inspect1">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> capturez une commande d’<strong>inspection</strong> clairement lisible, par exemple <strong>docker inspect web2</strong>, <strong>docker inspect --format</strong> ou <strong>docker diff web2</strong>.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="proof callout spaced-block" data-proof-id="p6-proof-inspect2">
+<div class="proof-head">
+<div><strong>Capture obligatoire :</strong> capturez une commande de <strong>suivi</strong> ou d’<strong>occupation disque</strong>, par exemple <strong>docker stats</strong> ou <strong>docker system df</strong>.</div>
+</div>
+<div class="proof-body" tabindex="0" title="Cliquez ici puis collez une image depuis le presse-papiers avec Ctrl+V">
+<div class="proofEmpty">
+<button class="btnCapture proofInsertLink" type="button">Insérer</button>
+      ici la capture demandée.
+      <div class="proofPasteHint">ou collez une image enregistrée dans le presse-papiers avec Ctrl+V.</div>
+</div>
+<img alt="Capture de l’étudiant" class="proofImg"/>
+<input accept="image/*" class="proofFile" hidden="" type="file"/>
+<div class="proofBodyActions"><button class="btnClear proofRemoveLink" type="button">retirer la capture</button></div>
+</div>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> parmi les commandes d’inspection et de monitoring, laquelle vous semble la plus utile pour diagnostiquer un problème réel, et pourquoi ?
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p6-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-7">
+<div class="part-header"><h2 class="part-title">Partie 7 — Bilan final et synthèse</h2></div>
+<div class="part-body">
+<section class="section-block line-section">
+<h3 class="section-title" id="p7-s1">Valider le parcours complet</h3>
+<div class="section-body">
+<ul>
+<li>vous avez créé une application Python simple qui dépend de <code>requests</code> ;</li>
+<li>vous avez observé une erreur réelle avant de la corriger ;</li>
+<li>vous avez fait fonctionner l’application localement avec <code>venv</code> ;</li>
+<li>vous avez déclaré la dépendance dans <code>requirements.txt</code> ;</li>
+<li>vous avez reconstruit l’environnement avec Docker ;</li>
+<li>vous avez récupéré un rapport produit par le conteneur sur la machine hôte ;</li>
+<li>vous avez ensuite manipulé les commandes Docker essentielles d’exécution, d’interaction, de cycle de vie, d’inspection et de monitoring.</li>
+</ul>
+<div class="table-wrap">
+<table class="capture-checklist-table">
+<thead>
+<tr><th>Capture obligatoire</th><th>Ce que la capture doit montrer</th><th>Insérée</th></tr>
+</thead>
+<tbody>
+<tr><td>Préparation de l’environnement</td><td>Vérifications Python, pip, venv, Docker et dossier tp-python-conteneur prêt.</td><td class="check-cell"><input aria-label="Préparation de l’environnement" class="capture-check" data-proof-target="p1-proof" type="checkbox"/></td></tr>
+<tr><td>Erreur initiale de dépendance</td><td>Premier lancement de app.py avec l’erreur ModuleNotFoundError sur requests.</td><td class="check-cell"><input aria-label="Erreur initiale de dépendance" class="capture-check" data-proof-target="p2-proof" type="checkbox"/></td></tr>
+<tr><td>Exécution locale réussie</td><td>Activation du venv, installation de requests, exécution réussie et présence de report.txt.</td><td class="check-cell"><input aria-label="Exécution locale réussie" class="capture-check" data-proof-target="p3-proof" type="checkbox"/></td></tr>
+<tr><td>Image Docker et exécution simple</td><td>docker build puis docker run avec le verdict affiché.</td><td class="check-cell"><input aria-label="Image Docker et exécution simple" class="capture-check" data-proof-target="p4-proof-build" type="checkbox"/></td></tr>
+<tr><td>Rapport récupéré par volume</td><td>Dossier reports avec report.txt produit depuis le conteneur.</td><td class="check-cell"><input aria-label="Rapport récupéré par volume" class="capture-check" data-proof-target="p4-proof-volume" type="checkbox"/></td></tr>
+<tr><td>Interaction avec web1</td><td>web1 lancé, shell ouvert ou fichier copié vers l’hôte.</td><td class="check-cell"><input aria-label="Interaction avec web1" class="capture-check" data-proof-target="p5-proof-web1" type="checkbox"/></td></tr>
+<tr><td>Cycle de vie de web1</td><td>pause, unpause, stop, rm et vérification avec docker ps -a.</td><td class="check-cell"><input aria-label="Cycle de vie de web1" class="capture-check" data-proof-target="p5-proof-lifecycle" type="checkbox"/></td></tr>
+<tr><td>Inspection de web2</td><td>Une commande d’inspection ou de diff clairement visible.</td><td class="check-cell"><input aria-label="Inspection de web2" class="capture-check" data-proof-target="p6-proof-inspect1" type="checkbox"/></td></tr>
+<tr><td>Monitoring / espace disque</td><td>Une commande docker stats ou docker system df clairement visible.</td><td class="check-cell"><input aria-label="Monitoring / espace disque" class="capture-check" data-proof-target="p6-proof-inspect2" type="checkbox"/></td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout spaced-block">
+<strong>À saisir :</strong> résumez en 4 à 6 lignes la logique générale du labo : du problème de dépendance Python jusqu’aux commandes Docker d’exploitation observées ensuite.
+<div class="answer-area">
+<textarea class="team-input answerbox-large" id="p7-answer" placeholder="Écris ici ta réponse..."></textarea>
+</div>
+</div>
+<div class="callout spaced-block"><strong>Synthèse personnelle à traiter :</strong> quelle est la différence entre <code>run</code>, <code>create</code> et <code>start</code> ? Quand utilisez-vous <code>--rm</code> ? Quelle commande Docker vous a semblé la plus utile dans ce labo ?</div>
+</div>
+</section>
+</div>
+</section>
+
+<section class="part" id="partie-qcm">
+<div class="part-header"><h2 class="part-title">QCM de validation</h2></div>
+<div class="part-body">
+<div class="callout spaced-block qcm-intro"><strong>Consigne :</strong> cochez la bonne réponse pour chaque question. Une seule réponse est correcte par question.</div>
+<section class="section-block qcm-block" data-correct="B"><h3 class="section-title"><span class="qcm-badge">Question 1</span></h3><div class="section-body"><p class="qcm-question">Quelle commande prépare un conteneur sans le démarrer immédiatement ?</p><div class="qcm-options"><label class="qcm-option"><input name="qcm_q1" type="radio" value="A"/><span class="qcm-option-text">docker run</span></label><label class="qcm-option"><input name="qcm_q1" type="radio" value="B"/><span class="qcm-option-text">docker container create</span></label><label class="qcm-option"><input name="qcm_q1" type="radio" value="C"/><span class="qcm-option-text">docker exec</span></label><label class="qcm-option"><input name="qcm_q1" type="radio" value="D"/><span class="qcm-option-text">docker stats</span></label></div></div></section>
+<section class="section-block qcm-block" data-correct="C"><h3 class="section-title"><span class="qcm-badge">Question 2</span></h3><div class="section-body"><p class="qcm-question">Pourquoi l’application Python échoue-t-elle au premier lancement ?</p><div class="qcm-options"><label class="qcm-option"><input name="qcm_q2" type="radio" value="A"/><span class="qcm-option-text">Le fichier Dockerfile manque.</span></label><label class="qcm-option"><input name="qcm_q2" type="radio" value="B"/><span class="qcm-option-text">Le port 8080 est occupé.</span></label><label class="qcm-option"><input name="qcm_q2" type="radio" value="C"/><span class="qcm-option-text">La dépendance requests n’est pas installée.</span></label><label class="qcm-option"><input name="qcm_q2" type="radio" value="D"/><span class="qcm-option-text">Le dossier reports n’existe pas.</span></label></div></div></section>
+<section class="section-block qcm-block" data-correct="D"><h3 class="section-title"><span class="qcm-badge">Question 3</span></h3><div class="section-body"><p class="qcm-question">Quel fichier déclare la dépendance directe utilisée par app.py ?</p><div class="qcm-options"><label class="qcm-option"><input name="qcm_q3" type="radio" value="A"/><span class="qcm-option-text">report.txt</span></label><label class="qcm-option"><input name="qcm_q3" type="radio" value="B"/><span class="qcm-option-text">Dockerfile</span></label><label class="qcm-option"><input name="qcm_q3" type="radio" value="C"/><span class="qcm-option-text">venv/bin/activate</span></label><label class="qcm-option"><input name="qcm_q3" type="radio" value="D"/><span class="qcm-option-text">requirements.txt</span></label></div></div></section>
+<section class="section-block qcm-block" data-correct="B"><h3 class="section-title"><span class="qcm-badge">Question 4</span></h3><div class="section-body"><p class="qcm-question">Que permet l’option -v "$PWD/reports:/out" dans docker run ?</p><div class="qcm-options"><label class="qcm-option"><input name="qcm_q4" type="radio" value="A"/><span class="qcm-option-text">Supprimer automatiquement l’image après exécution.</span></label><label class="qcm-option"><input name="qcm_q4" type="radio" value="B"/><span class="qcm-option-text">Monter un dossier de l’hôte dans le conteneur.</span></label><label class="qcm-option"><input name="qcm_q4" type="radio" value="C"/><span class="qcm-option-text">Changer l’utilisateur du conteneur.</span></label><label class="qcm-option"><input name="qcm_q4" type="radio" value="D"/><span class="qcm-option-text">Afficher les statistiques Docker.</span></label></div></div></section>
+<section class="section-block qcm-block" data-correct="A"><h3 class="section-title"><span class="qcm-badge">Question 5</span></h3><div class="section-body"><p class="qcm-question">Quelle commande affiche les modifications du système de fichiers d’un conteneur par rapport à son image d’origine ?</p><div class="qcm-options"><label class="qcm-option"><input name="qcm_q5" type="radio" value="A"/><span class="qcm-option-text">docker diff web2</span></label><label class="qcm-option"><input name="qcm_q5" type="radio" value="B"/><span class="qcm-option-text">docker top web2</span></label><label class="qcm-option"><input name="qcm_q5" type="radio" value="C"/><span class="qcm-option-text">docker ps -a</span></label><label class="qcm-option"><input name="qcm_q5" type="radio" value="D"/><span class="qcm-option-text">docker system df</span></label></div></div></section>
+<section class="section-block qcm-block" data-correct="B"><h3 class="section-title"><span class="qcm-badge">Question 6</span></h3><div class="section-body"><p class="qcm-question">À quoi sert principalement docker stats ?</p><div class="qcm-options"><label class="qcm-option"><input name="qcm_q6" type="radio" value="A"/><span class="qcm-option-text">À créer une nouvelle image.</span></label><label class="qcm-option"><input name="qcm_q6" type="radio" value="B"/><span class="qcm-option-text">À voir la consommation de ressources en temps réel.</span></label><label class="qcm-option"><input name="qcm_q6" type="radio" value="C"/><span class="qcm-option-text">À copier un fichier depuis un conteneur.</span></label><label class="qcm-option"><input name="qcm_q6" type="radio" value="D"/><span class="qcm-option-text">À initialiser un environnement virtuel Python.</span></label></div></div></section>
+</div>
+</section>
+
+<section class="card" id="export">
+<h2>Exporter en PDF</h2>
+<ul class="list">
+<li>Vérifiez que toutes les captures obligatoires sont visibles dans la page.</li>
+<li>Vérifiez que vos réponses rédigées sont complètes et lisibles.</li>
+<li>Cliquez sur <strong>Exporter en PDF</strong>, puis choisissez <strong>Enregistrer en PDF</strong>.</li>
+<li>Remettez ensuite le fichier PDF selon la consigne donnée.</li>
+</ul>
+<div aria-label="Export" class="exportbar exportbar-spaced render-export"><button class="actionbtn" id="exportPdf" type="button">Exporter en PDF</button></div>
+<div class="callout spaced-block export-callout"><strong>Important :</strong> si une capture, une réponse ou une information n’apparaît pas dans la page avant l’export, elle ne sera pas dans le PDF.</div>
+</section>
+
+<footer class="course-footer">
+<div class="course-footer-left">Version 2026</div>
+<div class="course-footer-right">© <a class="footer-author-link" href="droits.html">Anis Ghaieb</a> — Support pédagogique original — Tous droits réservés</div>
+</footer>
+<div aria-hidden="true" class="export-confirm-overlay" hidden="" id="exportConfirmOverlay">
+<div aria-labelledby="exportConfirmTitle" aria-modal="true" class="export-confirm-dialog" role="dialog">
+<h2 class="export-confirm-title" id="exportConfirmTitle">Captures obligatoires manquantes</h2>
+<p class="export-confirm-text" id="exportConfirmMessage"></p>
+<div class="export-confirm-actions">
+<button class="actionbtn" id="exportCancel" type="button">Retourner au labo</button>
+<button class="actionbtn primary" id="exportContinue" type="button">Poursuivre l’export</button>
+</div>
+</div>
+</div>
+<div class="code-help-tooltip" hidden="" id="codeHelpTooltip"></div>
+</main>
+</body>
+</html>
